@@ -212,6 +212,18 @@ namespace HdrSnip
             var editor = new EditorWindow(new Snip { Image = marked }, settings, x => { });
             Shoot(editor, Path.Combine(folder, "editor.png"));
             editor.Close();
+
+            // A snip that was saved automatically, then redacted in the markup window.
+            var saved = new Snip { Image = source, Path = Path.Combine(folder, "redact.png") };
+            Output.Save(source, saved.Path);
+            var redact = new EditorWindow(saved, settings, x => { });
+            redact.Surface.Doc.Checkpoint();
+            redact.Surface.Doc.Marks.Add(new Mark { Kind = Tool.Block, Points = { new Point(10, 10), new Point(200, 100) } });
+            var shared = redact.Share();
+            using (var file = File.OpenRead(saved.Path))
+                check("Copy or pin updates the saved file with the redaction",
+                    !Same(shared, source) && Same(BitmapDecoder.Create(file, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0], shared));
+            redact.Close();
             var preview = new PreviewWindow(new Snip { Image = marked }, new Drawing.Rectangle(0, 0, 100, 100), "Copied and saved. Click to mark up.", false, delegate { }, delegate { });
             var pin = new PinWindow(new Snip { Image = source }, new Drawing.Point(-20000, -20000), settings);
             pin.ShowActivated = false; pin.Show(); Pump(200);

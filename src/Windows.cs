@@ -29,6 +29,14 @@ namespace HdrSnip
             }
         }
 
+        public static void OpenFolder(string folder)
+        {
+            System.IO.Directory.CreateDirectory(folder);
+            // Full path, so a file named explorer.exe next to HdrSnip is never started instead.
+            string explorer = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            System.Diagnostics.Process.Start(explorer, "\"" + folder + "\"");
+        }
+
         public static void SaveSnip(Snip snip, BitmapSource image, Settings settings)
         {
             if (snip.Path == null) snip.Path = Output.NewPath(settings);
@@ -57,7 +65,7 @@ namespace HdrSnip
             Surface = new Surface(snip.Image) { Margin = new Thickness(16) };
             Surface.Tool = Tool.Arrow;
             var toolbar = new Toolbar(Surface, new FrameworkElement[] {
-                Theme.IconButton(Toolbar.PinIcon, "Pin to screen  (Ctrl+P)", delegate { pin(new Snip { Image = Result() }); }),
+                Theme.IconButton(Toolbar.PinIcon, "Pin to screen  (Ctrl+P)", delegate { pin(new Snip { Image = Share() }); }),
                 Theme.IconButton(Toolbar.CopyIcon, "Copy  (Ctrl+C)", DoCopy),
                 Theme.IconButton(Toolbar.SaveIcon, "Save  (Ctrl+S)", delegate { DoSave(); }),
                 Theme.IconButton(Toolbar.CheckIcon, "Copy, save and close", delegate { DoCopy(); if (DoSave()) Close(); }) })
@@ -81,7 +89,7 @@ namespace HdrSnip
                 {
                     if (key == Key.C) { DoCopy(); e.Handled = true; return; }
                     if (key == Key.S) { DoSave(); e.Handled = true; return; }
-                    if (key == Key.P) { pin(new Snip { Image = Result() }); e.Handled = true; return; }
+                    if (key == Key.P) { pin(new Snip { Image = Share() }); e.Handled = true; return; }
                 }
                 e.Handled = Surface.HandleKey(key, mods);
             };
@@ -101,7 +109,18 @@ namespace HdrSnip
         }
 
         BitmapSource Result() { Surface.EndText(true); return Surface.Doc.Render(Surface.Image, Surface.Crop); }
-        void DoCopy() { Actions.Try(this, delegate { Output.Copy(Result()); }); }
+        void DoCopy() { Actions.Try(this, delegate { Output.Copy(Share()); }); }
+
+        /// <summary>
+        /// The marked-up picture, for copying or pinning. A file already saved for this snip is updated first,
+        /// so something blacked out here does not stay readable on disk.
+        /// </summary>
+        internal BitmapSource Share()
+        {
+            var result = Result();
+            if (Surface.Doc.Dirty && snip.Path != null) Actions.Try(this, delegate { Output.Save(result, snip.Path); Surface.Doc.Dirty = false; });
+            return result;
+        }
         bool DoSave()
         {
             if (!Actions.Try(this, delegate { Actions.SaveSnip(snip, Result(), settings); })) return false;

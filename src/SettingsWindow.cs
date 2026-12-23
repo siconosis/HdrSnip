@@ -183,7 +183,7 @@ namespace HdrSnip
                 using (var d = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = settings.Folder })
                     if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK) { settings.Folder = d.SelectedPath; folder.Text = settings.Folder; Changed(); }
             }));
-            buttons.Children.Add(Command("Open folder", delegate { Actions.Try(this, delegate { Directory.CreateDirectory(settings.Folder); Process.Start("explorer.exe", "\"" + settings.Folder + "\""); }); }));
+            buttons.Children.Add(Command("Open folder", delegate { Actions.Try(this, delegate { Actions.OpenFolder(settings.Folder); }); }));
             page.Children.Add(buttons);
             Label("File name (text in {braces} is the date and time)");
             var pattern = new TextBox { Text = settings.Pattern };

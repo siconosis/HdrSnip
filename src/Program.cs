@@ -13,6 +13,9 @@ using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 using Drawing = System.Drawing;
 
+// Load Windows libraries only from System32, never from the folder the app was started in.
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+
 namespace HdrSnip
 {
     class HotkeyWindow : NativeWindow, IDisposable
@@ -68,7 +71,7 @@ namespace HdrSnip
             foreach (int s in new[] { 3, 5, 10 }) { int sec = s; delays.DropDownItems.Add(s + " seconds", null, delegate { After(sec * 1000, SnipMode.Region); }); }
             menu.Items.Add(delays);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Open screenshots folder", null, delegate { Actions.Try(null, delegate { Directory.CreateDirectory(settings.Folder); Process.Start("explorer.exe", "\"" + settings.Folder + "\""); }); });
+            menu.Items.Add("Open screenshots folder", null, delegate { Actions.Try(null, delegate { Actions.OpenFolder(settings.Folder); }); });
             menu.Items.Add("Settings…", null, delegate { OpenSettings(); });
             menu.Items.Add("System check…", null, delegate { OpenCheck(); });
             menu.Items.Add(new ToolStripSeparator());
