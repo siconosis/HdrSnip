@@ -7,6 +7,7 @@
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows11&logoColor=white)
 ![C# and WPF](https://img.shields.io/badge/C%23-WPF-512BD4)
 ![No installs needed](https://img.shields.io/badge/installs-none-2EA44F)
+[![MIT license](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 <img src="docs/snip.png" alt="A sample snip being marked up with highlighter, box, arrow, text, numbered steps and redaction" width="820">
 
@@ -93,3 +94,7 @@ Parts: `color`, `ui`, `check`, `live`, `docs` (redraws the pictures above), or `
 
 Normal (SDR) colors were verified on two HDR monitors. The HDR-off and non-HDR cases of the system check
 were tested with simulated values. HDR video and games have not been tested on screen.
+
+## 📄 License
+
+[MIT](LICENSE)
