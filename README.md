@@ -19,7 +19,11 @@ On an HDR desktop, Windows shows normal content brighter than standard. A screen
 this comes out washed out. HdrSnip reads the raw HDR desktop image and converts it using **each monitor's
 own SDR brightness level**.
 
-## 🚀 Quick start
+## ⬇️ Download
+
+**[Download HdrSnip 1.0](https://github.com/siconosis/HdrSnip/releases/latest)**: get the zip, extract it and open `HdrSnip.exe`. The app is not code-signed, so Windows may warn you. If you trust it, click **More info > Run anyway**.
+
+## 🛠️ Build it yourself
 
 No installs needed: the build uses the C# compiler and WPF that come with Windows.
 
