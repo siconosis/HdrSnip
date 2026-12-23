@@ -223,7 +223,13 @@ namespace HdrSnip
                 });
             };
             Note("The color test shows patches on every monitor for about two seconds, captures them and compares.");
-            page.Children.Add(test);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(test);
+            row.Children.Add(Command("System check…", delegate
+            {
+                Actions.Try(this, delegate { new CheckWindow(Precheck.Run(settings, hotkeys(false))) { Owner = this }.Show(); });
+            }));
+            page.Children.Add(row);
             page.Children.Add(result);
         }
     }

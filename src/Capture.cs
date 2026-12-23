@@ -21,7 +21,7 @@ namespace HdrSnip
         public void Dispose() { if (Image != null) Image.Dispose(); }
     }
 
-    class ColorState { public bool Hdr; public uint WhiteRaw; }   // WhiteRaw: 1000 = 80 nits
+    class ColorState { public bool Hdr; public bool? HdrSupported; public uint WhiteRaw; public string Name; }   // WhiteRaw: 1000 = 80 nits; null = unknown
 
     /// <summary>Reads HDR mode and SDR white level for each display.</summary>
     static class DisplayInfo
@@ -60,15 +60,22 @@ namespace HdrSnip
 
                 var state = new ColorState();
                 byte[] c2 = Query(15, 36, paths, t, t + 8, out ok);     // Windows 11 24H2 and later
-                if (ok) state.Hdr = BitConverter.ToUInt32(c2, 32) == 2;
+                if (ok)
+                {
+                    state.Hdr = BitConverter.ToUInt32(c2, 32) == 2;                    // active color mode is HDR
+                    state.HdrSupported = (BitConverter.ToUInt32(c2, 20) & 16) != 0;     // highDynamicRangeSupported
+                }
                 else
                 {
                     byte[] c1 = Query(9, 32, paths, t, t + 8, out ok);
                     uint v = BitConverter.ToUInt32(c1, 20);
                     state.Hdr = ok && (v & 2) != 0 && (v & 4) == 0;
+                    if (ok) state.HdrSupported = (v & 1) != 0 && (v & 4) == 0;
                 }
                 byte[] w = Query(11, 24, paths, t, t + 8, out ok);
                 state.WhiteRaw = ok ? BitConverter.ToUInt32(w, 20) : 0;
+                byte[] target = Query(2, 420, paths, t, t + 8, out ok);
+                if (ok) state.Name = Encoding.Unicode.GetString(target, 36, 128).Split('\0')[0];
                 result[device] = state;
             }
             return result;

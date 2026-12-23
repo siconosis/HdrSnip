@@ -90,6 +90,8 @@ namespace HdrSnip
                 if (part == "all" || part == "color") { pass &= ColorTest(log, 2); pass &= Highlights(log); }
                 if (part == "all" || part == "ui") pass &= RunUi(folder, log);
                 if (part == "live") pass &= Live(log);
+                if (part == "check") pass &= CheckStates(folder, log);
+                if (part == "docs") Docs(folder);
             }
             catch (Exception ex) { pass = false; log.AppendLine(ex.ToString()); }
             log.AppendLine(pass ? "PASS" : "FAIL");

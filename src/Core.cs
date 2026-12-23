@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -87,6 +87,7 @@ namespace HdrSnip
         public AfterSnip After = AfterSnip.Tools;
         public bool ClipHighlights;
         public System.Drawing.Rectangle LastRect;
+        public bool Checked;                     // the first-run system check has been shown
         public string Path;
 
         public static string DefaultFolder
@@ -115,6 +116,7 @@ namespace HdrSnip
                 else if (k == "autosave") s.AutoSave = v == "1";
                 else if (k == "after") { AfterSnip a; if (Enum.TryParse(v, out a)) s.After = a; }
                 else if (k == "clip") s.ClipHighlights = v == "1";
+                else if (k == "checked") s.Checked = v == "1";
                 else if (k == "last")
                 {
                     string[] p = v.Split(',');
@@ -133,7 +135,7 @@ namespace HdrSnip
             {
                 "theme=" + Theme, "sound=" + (Sound ? 1 : 0), "animations=" + (Animations ? 1 : 0),
                 "folder=" + Folder, "pattern=" + Pattern, "format=" + Format, "autosave=" + (AutoSave ? 1 : 0),
-                "after=" + After, "clip=" + (ClipHighlights ? 1 : 0),
+                "after=" + After, "clip=" + (ClipHighlights ? 1 : 0), "checked=" + (Checked ? 1 : 0),
                 string.Format("last={0},{1},{2},{3}", LastRect.X, LastRect.Y, LastRect.Width, LastRect.Height)
             };
             for (int i = 0; i < Hotkeys.Length; i++) l.Add("hotkey" + i + "=" + Hotkeys[i]);

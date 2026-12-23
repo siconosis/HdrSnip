@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -43,6 +43,7 @@ namespace HdrSnip
         readonly ToolStripMenuItem[] items = new ToolStripMenuItem[Settings.HotkeyActions.Length];
         PreviewWindow preview;
         SettingsWindow settingsWindow;
+        CheckWindow checkWindow;
         SnipMode pending;
         bool busy;
 
@@ -69,6 +70,7 @@ namespace HdrSnip
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Open screenshots folder", null, delegate { Actions.Try(null, delegate { Directory.CreateDirectory(settings.Folder); Process.Start("explorer.exe", "\"" + settings.Folder + "\""); }); });
             menu.Items.Add("Settings…", null, delegate { OpenSettings(); });
+            menu.Items.Add("System check…", null, delegate { OpenCheck(); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Exit", null, delegate { Exit(); });
 
@@ -79,7 +81,26 @@ namespace HdrSnip
             tray.Visible = true;
 
             string failed = Register();
-            if (failed != "") Tell(failed + " is already used by another app. Change it in Settings.");
+            // On first run the system check reports hotkey clashes; afterwards a balloon does.
+            if (!settings.Checked) Dispatcher.CurrentDispatcher.BeginInvoke(new Action(OpenCheck), DispatcherPriority.ApplicationIdle);
+            else if (failed != "") Tell(failed + " is already used by another app. Change it in Settings.");
+        }
+
+        void OpenCheck()
+        {
+            try
+            {
+                if (checkWindow == null)
+                {
+                    checkWindow = new CheckWindow(Precheck.Run(settings, Register()));
+                    checkWindow.Closed += delegate { checkWindow = null; };
+                    checkWindow.Show();
+                    settings.Checked = true;
+                    settings.Save();
+                }
+                checkWindow.Activate();
+            }
+            catch (Exception ex) { Tell("System check failed: " + ex.Message); }     // never stop the tray app
         }
 
         static Drawing.Icon MakeIcon()
