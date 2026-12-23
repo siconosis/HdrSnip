@@ -1,0 +1,5 @@
+# build output
+*.exe
+# personal settings and local backups
+settings.ini
+backup-v1/
